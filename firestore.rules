@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isManager() { return signedIn() && request.auth.token.email.lower() == 'islam.3bdelwahab.22@gmail.com'; }
+    function memberDoc() { return /databases/$(database)/documents/members/$(request.auth.uid); }
+    function isMember() { return isManager() || (signedIn() && exists(memberDoc()) && get(memberDoc()).data.active == true); }
+    function isEntry(col) { return col in ['payments', 'cheques', 'promises', 'notes']; }
+
+    match /members/{uid} {
+      allow read: if isMember() || (signedIn() && request.auth.uid == uid);
+      allow write: if isManager();
+    }
+    match /requests/{uid} {
+      allow read, delete: if isManager() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid;
+    }
+    match /settings/{doc} {
+      allow read: if isMember();
+      allow write: if isManager();
+    }
+    match /customers/{id} {
+      allow read: if isMember();
+      allow write: if isManager();
+    }
+    match /debts/{id} {
+      allow read: if isMember();
+      allow write: if isManager();
+    }
+    match /{col}/{id} {
+      allow read: if isEntry(col) && isMember();
+      allow create: if isEntry(col) && isMember() && request.resource.data.by == request.auth.uid;
+      allow update: if isEntry(col) && (isManager() || (isMember() && resource.data.by == request.auth.uid && request.resource.data.by == request.auth.uid));
+      allow delete: if isEntry(col) && isManager();
+    }
+  }
+}
