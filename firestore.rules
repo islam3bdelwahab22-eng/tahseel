@@ -27,6 +27,18 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isManager();
     }
+    match /forecasts/{id} {
+      allow read: if isMember();
+      allow create: if isManager() || (isMember() && request.resource.data.by == request.auth.uid && request.resource.data.status == 'proposed');
+      allow update: if isManager()
+        || (isMember() && resource.data.status == 'proposed' && resource.data.by == request.auth.uid && request.resource.data.by == request.auth.uid && request.resource.data.status == 'proposed')
+        || (isMember() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reason', 'reasonNote', 'reasonBy', 'reasonAt']));
+      allow delete: if isManager();
+    }
+    match /months/{m} {
+      allow read: if isMember();
+      allow write: if isManager();
+    }
     match /{col}/{id} {
       allow read: if isEntry(col) && isMember();
       allow create: if isEntry(col) && isMember() && request.resource.data.by == request.auth.uid;

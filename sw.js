@@ -1,5 +1,5 @@
 // تحصيل المنطقة — service worker: يفتح الأبلكيشن من غير نت، ويجيب آخر نسخة أول ما النت يرجع
-const V = 'tahseel-v1';
+const V = 'tahseel-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 const LIBS = 'https://www.gstatic.com/firebasejs/';
 

@@ -1,0 +1,19 @@
+name: تذكير الشيكات الصبح
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 8 الصبح بتوقيت القاهرة (9 في التوقيت الصيفي)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - run: node scripts/morning.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

@@ -69,13 +69,13 @@ button{cursor:pointer}
 .areas button{border:0;background:none;border-radius:999px;padding:0 12px;min-height:36px;font-size:14px;white-space:nowrap}
 .areas button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 nav.tabs{position:fixed;bottom:0;inset-inline:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:56px;text-decoration:none;color:var(--mute);font-weight:500;font-size:14px;border-top:2px solid transparent;position:relative;max-width:140px}
+nav.tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:56px;text-decoration:none;color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap;border-top:2px solid transparent;position:relative;max-width:140px}
 nav.tabs a.on{color:var(--ink);border-top-color:var(--ink)}
-.badge{position:absolute;top:6px;inset-inline-end:calc(50% - 34px);background:var(--red);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;font-family:"Readex Pro",sans-serif}
+.badge{position:absolute;top:4px;inset-inline-end:2px;background:var(--red);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;font-family:"Readex Pro",sans-serif}
 .fab{position:fixed;inset-inline-start:max(16px,env(safe-area-inset-left,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:32px;line-height:1;z-index:7;box-shadow:0 4px 14px rgb(0 0 0/.25)}
 main{padding-bottom:150px}
 .banner{background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;padding:8px 0}
-@media(max-width:420px){nav.tabs a{font-size:13px}}
+@media(max-width:420px){nav.tabs a{font-size:12px}}
 </style>
 <header class="top"><div class="wrap">
  <h1>تحصيل المنطقة</h1><span class="who" id="who"></span>
@@ -126,6 +126,7 @@ h2 span{font-size:14px;color:var(--mute);font-family:"IBM Plex Sans Arabic",sans
   <div><p class="lbl">المستحق على العملاء</p><p class="big num" id="hTotal">—</p><p class="sub" id="hSub"></p></div>
   <div><div class="aging" id="hBar"></div><div class="legend" id="hLeg"></div></div>
  </div></div>
+ <div class="wrap"><a class="fcs" href="#forecast" id="fcStrip"></a></div>
  <div class="wrap cols">
   <div><h2>شيكات الأسبوع <span id="chqSum"></span></h2><ul class="rows" id="tChq"></ul></div>
   <div><h2>وعود السداد <span>لحد 3 أيام قدام</span></h2><ul class="rows" id="tPrm"></ul>
@@ -141,6 +142,45 @@ h2 span{font-size:14px;color:var(--mute);font-family:"IBM Plex Sans Arabic",sans
 .mini i{display:block}
 .count{color:var(--mute);font-size:14px;margin:0 0 6px}
 </style>
+<style>
+.fcs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;margin-top:20px;padding:14px 16px;border:1px solid var(--ink);border-radius:12px;color:var(--ink);text-decoration:none}
+.fcs .pc{grid-row:1/span 2;font:700 34px/1 "Readex Pro",sans-serif}
+.fcs .ln{font-size:14px;color:var(--mute)}
+.prog{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.prog>i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:7px;background:currentColor}
+.prog>b{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--red)}
+.hero .prog{height:56px;border-radius:6px}
+.hero .prog>i{border-radius:6px;background:var(--fink)}
+.hero .prog>b{top:-8px;bottom:-8px}
+.mnav{display:flex;align-items:center;gap:8px}
+.mnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.mnav h2{margin:0;flex:1;justify-content:center}
+.split{display:grid;gap:10px;margin-top:14px}
+.split>div{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.split .prog{height:10px}
+.pace{font-size:14px;margin:10px 0 0}
+.pace b{color:var(--red)}
+</style>
+<section class="view" id="v-forecast" hidden>
+ <div class="hero"><div class="wrap" style="display:block">
+  <div class="mnav"><button id="fcPrev" aria-label="الشهر اللي فات">›</button><h2 id="fcMonth"></h2><button id="fcNext" aria-label="الشهر الجاي">‹</button></div>
+  <div class="cols" style="padding-block:14px 0;align-items:end">
+   <div><p class="lbl">تحقيق الفوركاست</p><p class="big num" id="fcPct">—</p><p class="sub" id="fcSub"></p></div>
+   <div><div class="prog" id="fcBar"></div><p class="pace" id="fcPace"></p><div class="split" id="fcSplit"></div></div>
+  </div>
+ </div></div>
+ <div class="wrap" style="padding-block:20px">
+  <div class="acts" id="fcActs"></div>
+  <div style="margin:14px 0" id="fcKv"></div>
+  <div id="fcReps"></div>
+  <h2 style="margin-top:22px">العملاء <span id="fcCount"></span></h2>
+  <p class="count" id="fcHint"></p>
+  <ul class="rows" id="fcList"></ul>
+  <h2 style="margin-top:28px">سجل الشهور</h2>
+  <div class="scroll"><table class="tbl" id="fcHist"></table></div>
+ </div>
+</section>
+
 <section class="view" id="v-customers" hidden><div class="wrap">
  <div class="bar">
   <input id="q" type="search" placeholder="ابحث باسم العميل" aria-label="بحث باسم العميل">
@@ -239,7 +279,7 @@ ol.steps li{margin-bottom:6px}
  <p style="margin:0">ارفع ملف Excel أو CSV. أول صف في كل شيت لازم يكون عناوين الأعمدة، والأسماء مش لازم تكون بالظبط زي اللي تحت.</p>
  <div class="fmt">
   <div><h3>شيت الفواتير والأرصدة</h3><p><code>العميل</code> <code>المبلغ</code> <code>تاريخ الفاتورة</code> <code>المنطقة</code> <code>المندوب</code> <code>حد الائتمان</code> <code>رقم الفاتورة</code></p><p style="margin-top:6px">العميل والمبلغ إجباريين. لو التاريخ مش موجود، المبلغ هيتسجل بتاريخ النهاردة.</p></div>
-  <div><h3>شيت الشيكات</h3><p><code>العميل</code> <code>رقم الشيك</code> <code>البنك</code> <code>المبلغ</code> <code>تاريخ الاستحقاق</code></p><p style="margin-top:6px">أي شيت فيه عمود "رقم الشيك" هيتقري كشيكات تحت التحصيل.</p></div>
+  <div><h3>شيت الشيكات</h3><p><code>العميل</code> <code>رقم الشيك</code> <code>البنك</code> <code>المبلغ</code> <code>تاريخ الاستلام</code> <code>تاريخ الاستحقاق</code></p><p style="margin-top:6px">أي شيت فيه عمود "رقم الشيك" هيتقري كشيكات تحت التحصيل.</p></div>
  </div>
  <label class="drop" for="file">اختار ملف .xlsx أو .csv<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
  <div id="prev" style="margin-top:18px"></div>
@@ -299,7 +339,7 @@ const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].
 const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
 const strip=x=>{const o={...x};delete o.id;return o};
 const LS={get(k,d){try{const v=localStorage.getItem('tahseel.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tahseel.'+k,JSON.stringify(v))}catch(e){}}};
-const COLS=['customers','debts','payments','cheques','promises','notes'];
+const COLS=['customers','debts','payments','cheques','promises','notes','forecasts','months'];
 const ENTRY=['payments','cheques','promises','notes'];
 const empty=()=>{const r={};COLS.forEach(c=>r[c]=[]);return r};
 
@@ -308,7 +348,7 @@ const CFG=window.TAHSEEL_CONFIG||{};
 let auth=null,fs=null,me=null,isMgr=false,myMember=null,started=false;
 let D=empty(),members={},requests=[],settings={},got={},uMem=[],uData=[];
 let area=LS.get('area','all'),chqS='pending',openCid=null,view='today',feedRep='',seenAt=LS.get('seen','');
-let C={};
+let C={},fcM='';
 
 function show(id){['setup','auth','pending','app'].forEach(s=>$('#'+s).hidden=s!==id)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
@@ -323,7 +363,9 @@ function compute(){
  const dm=by(D.debts),pm=by(D.payments),cm=by(D.cheques);
  D.customers.forEach(c=>{
   const debts=(dm[c.id]||[]).slice().sort((a,b)=>a.date<b.date?-1:1),ch=cm[c.id]||[];
-  const paid=sum(pm[c.id]||[],p=>p.amount)+sum(ch.filter(x=>x.status==='cleared'),x=>x.amount);
+  const paid=sum(pm[c.id]||[],p=>p.amount)+sum(ch.filter(x=>x.status!=='bounced'&&!x.inBalance),x=>x.amount);
+  ch.filter(x=>x.status==='bounced'&&x.inBalance).forEach(x=>debts.push({date:x.due||today(),amount:x.amount}));
+  debts.sort((a,b)=>a.date<b.date?-1:1);
   let pool=paid,total=0,oldest=null;const b=[0,0,0,0];
   debts.forEach(d=>{const a=+d.amount||0;total+=a;const cov=Math.min(pool,a);pool-=cov;const rem=a-cov;if(rem>0){const age=diff(t,d.date);b[age>90?3:age>60?2:age>30?1:0]+=rem;if(oldest===null)oldest=age}});
   const out=total-paid;
@@ -333,11 +375,40 @@ function compute(){
 const cust=id=>D.customers.find(c=>c.id===id);
 const inArea=c=>area==='all'||(c&&c.area===area);
 const custs=()=>D.customers.filter(inArea);
+const mkey=s=>String(s||'').slice(0,7);
+const curM=()=>today().slice(0,7);
+const mLabel=k=>{const [y,m]=k.split('-').map(Number);return MONTHS[m-1]+' '+y};
+const mShift=(k,n)=>{const [y,m]=k.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const recvOf=x=>x.recvDate||(x.imported?'':(x.at?ymd(new Date(x.at)):x.due));
+function collected(m){
+ const r={},g=id=>r[id]||(r[id]={cash:0,chq:0});
+ D.payments.forEach(p=>{if(mkey(p.date)===m)g(p.cid).cash+=+p.amount||0});
+ D.cheques.forEach(x=>{if(x.status!=='bounced'&&mkey(recvOf(x))===m)g(x.cid).chq+=+x.amount||0});
+ return r;
+}
+const fcOf=(m,cid)=>D.forecasts.find(f=>f.id===m+'_'+cid);
+const fOrig=f=>f.origCash!=null?(+f.origCash||0)+(+f.origCheques||0):(+f.cash||0)+(+f.cheques||0);
+function monthStats(m,filter){
+ const col=collected(m),fm={};D.forecasts.forEach(f=>{if(f.month===m)fm[f.cid]=f});
+ const S={fc:0,fo:0,fcCash:0,fcChq:0,act:0,actCash:0,actChq:0,short:0,extra:0,n:0,prop:0,rows:[]};
+ D.customers.filter(filter).forEach(c=>{const f=fm[c.id],a=col[c.id]||{cash:0,chq:0},at=a.cash+a.chq;
+  if(f){const fc=(+f.cash||0)+(+f.cheques||0),fo=fOrig(f),sh=Math.max(0,fo-at);
+   S.n++;S.fc+=fc;S.fo+=fo;S.fcCash+=+f.cash||0;S.fcChq+=+f.cheques||0;S.act+=at;S.actCash+=a.cash;S.actChq+=a.chq;S.short+=sh;if(f.status!=='approved')S.prop++;
+   S.rows.push({c,f,a,at,fc,fo,sh})}
+  else{if(at>0)S.extra+=at;S.rows.push({c,f:null,a,at,fc:0,fo:0,sh:0})}
+ });
+ S.pct=S.fo?Math.round(S.act/S.fo*100):null;S.pctRev=S.fc?Math.round(S.act/S.fc*100):null;
+ const now=new Date(),[y,mm]=m.split('-').map(Number),dim=new Date(y,mm,0).getDate();
+ S.frac=m<curM()?1:m>curM()?0:now.getDate()/dim;S.expected=S.fo*S.frac;
+ return S;
+}
+const pctTxt=p=>p==null?'—':p+'%';
+const progHTML=(act,goal,frac)=>{const w=goal?Math.min(100,act/goal*100):0;return `<i style="width:${w.toFixed(1)}%"></i>${frac>0&&frac<1?`<b style="inset-inline-start:calc(${(frac*100).toFixed(1)}% - 1px)" title="المفروض النهارده"></b>`:''}`};
 const agingHTML=b=>{const tot=sum(b,x=>x)||1;return b.map((v,i)=>v>0?`<i style="width:${(v/tot*100).toFixed(2)}%;background:${BC[i]}"></i>`:'').join('')};
 const legendHTML=b=>b.map((v,i)=>`<div style="border-color:${BC[i]}">${BK[i]}<b class="num">${money(v)}</b></div>`).join('');
 function describe(k,x){const c=cust(x.cid),cn=c?c.name:'عميل';
  if(k==='payments')return `${x.method==='transfer'?'تحويل بنكي':'تحصيل نقدي'} ${money(x.amount)} ج.م من ${cn}`;
- if(k==='cheques')return `شيك ${x.no||''} بـ ${money(x.amount)} ج.م من ${cn}، استحقاق ${fdate(x.due)}`;
+ if(k==='cheques')return `استلم شيك ${x.no||''} بـ ${money(x.amount)} ج.م من ${cn}، استحقاق ${fdate(x.due)}`;
  if(k==='promises')return `وعد سداد ${money(x.amount)} ج.م من ${cn} يوم ${fdate(x.date)}`;
  if(k==='notes')return `${x.kind==='call'?'مكالمة مع':'زيارة'} ${cn}: ${x.text||''}`;
  if(k==='debts')return `فاتورة ${money(x.amount)} ج.م على ${cn}`;
@@ -414,7 +485,7 @@ function stats(filter){
  let out=0,pend=0,col=0,kept=0,done=0;const b=[0,0,0,0];
  cs.forEach(c=>{const s=C[c.id];out+=Math.max(0,s.out);s.b.forEach((v,i)=>b[i]+=v);pend+=s.pend});
  D.payments.forEach(p=>{if(ids.has(p.cid)&&String(p.date).slice(0,7)===m)col+=+p.amount||0});
- D.cheques.forEach(x=>{if(ids.has(x.cid)&&x.status==='cleared'&&String(x.clearedAt||x.due).slice(0,7)===m)col+=+x.amount||0});
+ D.cheques.forEach(x=>{if(ids.has(x.cid)&&x.status!=='bounced'&&mkey(recvOf(x))===m)col+=+x.amount||0});
  D.promises.forEach(w=>{if(ids.has(w.cid)&&w.status!=='open'){done++;if(w.status==='kept')kept++}});
  return {n:cs.length,out,b,pend,col,kr:done?Math.round(kept/done*100)+'%':'—'};
 }
@@ -430,10 +501,72 @@ function renderReports(){
  $('#repTbl').innerHTML=`<thead><tr><th>المندوب</th><th>العملاء</th><th>المستحق</th><th>فوق 90</th><th>شيكات تحت التحصيل</th><th>محصّل الشهر</th><th>التزام الوعود</th></tr></thead><tbody>${rr.length?rr.map(({r,s})=>`<tr><td><b>${esc(r)}</b></td><td class="n">${s.n}</td><td class="n">${money(s.out)}</td><td class="n${s.b[3]?' late':''}">${money(s.b[3])}</td><td class="n">${money(s.pend)}</td><td class="n">${money(s.col)}</td><td class="n">${s.kr}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">مفيش بيانات</td></tr>'}</tbody>`;
 }
 function reportText(){
- const ars=area==='all'?['dak','shr']:[area];const L=['*تقرير التحصيل – '+monthName()+'*'];
+ const ars=area==='all'?['dak','shr']:[area];const L=['*تقرير التحصيل – '+monthName()+'*'];const FS=monthStats(curM(),inArea);if(FS.n)L.push('','*الفوركاست*','الفوركاست: '+money(FS.fo)+' ج.م','اتحصّل: '+money(FS.act)+' ('+pctTxt(FS.pct)+')','القصور: '+money(FS.short),'برا الفوركاست: '+money(FS.extra));
  ars.forEach(a=>{const s=stats(c=>c.area===a);L.push('','*'+AREAS[a]+'*','المستحق: '+money(s.out)+' ج.م','فوق 90 يوم: '+money(s.b[3]),'شيكات تحت التحصيل: '+money(s.pend),'محصّل الشهر: '+money(s.col),'التزام الوعود: '+s.kr)});
  L.push('','*المندوبين*');repRows().forEach(({r,s})=>L.push(r+': مستحق '+money(s.out)+' | فوق 90 '+money(s.b[3])+' | محصّل '+money(s.col)));
  return L.join('\n');
+}
+function renderStrip(){
+ const m=curM(),S=monthStats(m,inArea);
+ $('#fcStrip').innerHTML=S.n?`<span class="pc num">${pctTxt(S.pct)}</span><span><b>فوركاست ${mLabel(m)}</b> · اتحصّل ${money(S.act)} من ${money(S.fo)} ج.م</span><span><span class="prog" style="display:block">${progHTML(S.act,S.fo,S.frac)}</span><span class="ln">المفروض لحد النهارده ${money(S.expected)} · القصور ${money(Math.max(0,S.expected-S.act))}${S.prop?` · ${S.prop} مقترح مستني موافقة`:''}</span></span>`:`<span class="pc">+</span><span><b>فوركاست ${mLabel(m)}</b></span><span class="ln">لسه ما اتحطش فوركاست للشهر ده. اضغط هنا عشان ${isMgr?'تبدأه أو توافق على اقتراحات المناديب':'تقترح فوركاست عملائك'}.</span>`;
+}
+function renderForecast(){
+ if(!fcM)fcM=curM();
+ const m=fcM,S=monthStats(m,inArea),mo=D.months.find(x=>x.id===m)||{},closed=!!mo.closed,isCur=m===curM();
+ $('#fcMonth').textContent='فوركاست '+mLabel(m)+(closed?' · مقفول':'');
+ $('#fcNext').disabled=m>=mShift(curM(),1);
+ $('#fcPct').textContent=pctTxt(S.pct);
+ $('#fcSub').textContent=S.n?`اتحصّل ${money(S.act)} من ${money(S.fo)} ج.م`:'لسه مفيش فوركاست للشهر ده';
+ $('#fcBar').innerHTML=progHTML(S.act,S.fo,S.frac);
+ $('#fcPace').innerHTML=isCur&&S.n?`المفروض لحد النهارده <b class="num">${money(S.expected)}</b>${S.act>=S.expected?' · ماشيين كويس':' · ناقص '+money(S.expected-S.act)}`:'';
+ const sp=(l,a,f)=>`<div><span>${l}</span><span class="prog">${progHTML(a,f,0)}</span><span class="num">${money(a)} / ${money(f)}</span></div>`;
+ $('#fcSplit').innerHTML=S.n?sp('نقدي',S.actCash,S.fcCash)+sp('شيكات',S.actChq,S.fcChq):'';
+ const kv=(l,v,c)=>`<div class="kv"><span>${l}</span><b class="num${c?' late':''}">${v}</b></div>`;
+ $('#fcKv').innerHTML=S.n?kv('الفوركاست الأصلي',money(S.fo))+(Math.round(S.fc)!==Math.round(S.fo)?kv('الفوركاست بعد التعديل',money(S.fc)+' · تحقيق '+pctTxt(S.pctRev)):'')+kv('القصور (العملاء اللي ما دفعوش اللي عليهم)',money(S.short),S.short>0&&!isCur)+kv('تحصيل من عملاء برا الفوركاست',money(S.extra))+(S.prop?kv('مقترح مستني موافقة',S.prop+' عميل'):''):'';
+ let a='';
+ if(isMgr&&!closed&&S.prop)a+=`<button class="btn pri" data-act="fcApproveAll">اعتماد كل المقترح (${S.prop})</button>`;
+ if(isMgr&&m<=curM())a+=closed?`<button class="btn" data-act="fcReopen">فتح الشهر تاني</button>`:`<button class="btn" data-act="fcClose">قفل الشهر</button>`;
+ $('#fcActs').innerHTML=a;
+ if(isMgr&&S.n){const g={};S.rows.forEach(r=>{if(!r.f&&!r.at)return;const k=r.c.rep||'بدون مندوب';const x=g[k]||(g[k]={fo:0,act:0,sh:0,ex:0});if(r.f){x.fo+=r.fo;x.act+=r.at;x.sh+=r.sh}else x.ex+=r.at});
+  $('#fcReps').innerHTML=`<h2>حسب المندوب</h2><div class="scroll"><table class="tbl"><thead><tr><th>المندوب</th><th>الفوركاست</th><th>اتحصّل</th><th>التحقيق</th><th>القصور</th><th>برا الفوركاست</th></tr></thead><tbody>${Object.entries(g).sort((x,y)=>y[1].fo-x[1].fo).map(([k,x])=>`<tr><td><b>${esc(k)}</b></td><td class="n">${money(x.fo)}</td><td class="n">${money(x.act)}</td><td class="n">${pctTxt(x.fo?Math.round(x.act/x.fo*100):null)}</td><td class="n${x.sh&&!isCur?' late':''}">${money(x.sh)}</td><td class="n">${money(x.ex)}</td></tr>`).join('')}</tbody></table></div>`}else $('#fcReps').innerHTML='';
+ const rows=S.rows.slice().sort((x,y)=>(y.f?1:0)-(x.f?1:0)||y.sh-x.sh||y.at-x.at||String(x.c.name).localeCompare(String(y.c.name),'ar'));
+ $('#fcCount').textContent=`${S.n} في الفوركاست من ${rows.length}`;
+ $('#fcHint').textContent=closed?'الشهر ده مقفول، والفوركاست مش هيتعدّل. التحصيل والشيكات المرتجعة بتتحسب عادي.':isMgr?'اضغط على أي عميل عشان تحط أو تعدّل الفوركاست بتاعه، أو توافق على اقتراح المندوب.':'اضغط على أي عميل عشان تقترح الفوركاست بتاعه. بعد ما المدير يوافق، الرقم بيتقفل.';
+ $('#fcList').innerHTML=rows.map(r=>{const f=r.f,st=f?(f.status==='approved'?(Math.round(r.fc)!==Math.round(r.fo)?'<span class="tag">معدّل</span>':''):'<span class="tag">مقترح</span>'):'';
+  const p=f&&r.fo?Math.round(r.at/r.fo*100):null;
+  return `<li class="click" data-fc="${esc(r.c.id)}"><span class="t">${esc(r.c.name)}${st}</span><span class="m">${f?`فوركاست ${money(r.fo)} (نقدي ${money(f.origCash??f.cash)} · شيكات ${money(f.origCheques??f.cheques)})`:'من غير فوركاست'} · اتحصّل ${money(r.at)}${f&&f.reason?' · السبب: '+esc(f.reason):''}</span><span class="v num${f&&r.sh>0&&!isCur?' late':''}">${f?pctTxt(p):(r.at?money(r.at):'—')}</span></li>`}).join('')||'<li class="empty">مفيش عملاء في المنطقة دي</li>';
+ const ms=[...new Set(D.forecasts.map(f=>f.month))].sort().reverse().slice(0,12);
+ $('#fcHist').innerHTML=`<thead><tr><th>الشهر</th><th>الفوركاست</th><th>اتحصّل</th><th>التحقيق</th><th>القصور</th><th>برا الفوركاست</th></tr></thead><tbody>${ms.length?ms.map(k=>{const H=monthStats(k,inArea);return `<tr class="click" data-fcm="${esc(k)}"><td><b>${mLabel(k)}</b>${(D.months.find(x=>x.id===k)||{}).closed?' 🔒':''}</td><td class="n">${money(H.fo)}</td><td class="n">${money(H.act)}</td><td class="n">${pctTxt(H.pct)}</td><td class="n">${money(H.short)}</td><td class="n">${money(H.extra)}</td></tr>`}).join(''):'<tr><td colspan="6" class="empty">لسه مفيش شهور</td></tr>'}</tbody>`;
+}
+const SHORT=['العميل وعد وما دفعش','خلاف على الحساب أو الأسعار','العميل مستني يبيع الدفعة','دفع شيك آجل بتاريخ بعيد','العميل وقف شغل مؤقتاً','سبب تاني'];
+function openFc(cid){
+ const c=cust(cid);if(!c)return;openCid=null;
+ const m=fcM||curM(),f=fcOf(m,cid),mo=D.months.find(x=>x.id===m)||{},closed=!!mo.closed,a=collected(m)[cid]||{cash:0,chq:0},at=a.cash+a.chq;
+ const can=!closed&&(isMgr||!f||(f.status==='proposed'&&f.by===me.uid));
+ const kv=(l,v,cl)=>`<div class="kv"><span>${l}</span><b class="num${cl?' late':''}">${v}</b></div>`;
+ let h=`<div class="sh"><h3>${esc(c.name)}</h3><button class="x" data-close aria-label="إغلاق">×</button></div><p class="meta">فوركاست ${mLabel(m)} · ${esc(c.rep||'بدون مندوب')} · المستحق دلوقتي ${money(C[cid]?C[cid].out:0)} ج.م</p>`;
+ if(f){const fo=fOrig(f),fc=(+f.cash||0)+(+f.cheques||0);
+  h+=kv('الحالة',f.status==='approved'?'معتمد':'مقترح من '+esc(nameOf(f.by,f.byName)))+kv('الفوركاست الأصلي',`${money(fo)} (نقدي ${money(f.origCash??f.cash)} · شيكات ${money(f.origCheques??f.cheques)})`)+(Math.round(fc)!==Math.round(fo)?kv('بعد التعديل',`${money(fc)} (نقدي ${money(f.cash)} · شيكات ${money(f.cheques)})`):'')+kv('اتحصّل نقدي',money(a.cash))+kv('اتحصّل شيكات',money(a.chq))+kv('القصور',money(Math.max(0,fo-at)),fo>at&&m<curM());
+ }else h+=kv('اتحصّل الشهر ده',money(at));
+ if(can)h+=`<form class="f" id="fcF"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><label for="fc-cash">نقدي متوقع (ج.م)<input id="fc-cash" type="number" inputmode="decimal" min="0" step="any" value="${f?esc(f.cash):''}"></label><label for="fc-chq">شيكات متوقعة (ج.م)<input id="fc-chq" type="number" inputmode="decimal" min="0" step="any" value="${f?esc(f.cheques):''}"></label></div>${isMgr&&f&&f.status==='approved'?'<p class="count" style="margin:0">التعديل هيتسجل كفوركاست معدّل، والرقم الأصلي هيفضل زي ما هو.</p>':''}<div class="acts"><button class="btn pri" type="submit">${isMgr?(f&&f.status==='approved'?'حفظ التعديل':'حفظ واعتماد'):'إرسال الاقتراح'}</button>${isMgr&&f?'<button class="btn warn" type="button" data-act="fcDel" data-id="'+esc(f.id)+'">شيل من الفوركاست</button>':''}</div></form>`;
+ if(f&&(m<curM()||at<fOrig(f)))h+=`<form class="f" id="rsF"><label for="rs-sel">سبب القصور<select id="rs-sel"><option value="">—</option>${SHORT.map(x=>`<option${f.reason&&f.reason.startsWith(x)?' selected':''}>${x}</option>`).join('')}</select></label><label for="rs-note">تفاصيل<input id="rs-note" value="${esc(f.reasonNote||'')}"></label><div class="acts"><button class="btn" type="submit">حفظ السبب</button></div></form>`;
+ h+=`<div class="acts" style="margin-top:16px"><button class="btn" data-cust="${esc(cid)}">كارت العميل</button></div>`;
+ openSheet(h,'fc');$('#sheet').dataset.cid=cid;
+}
+function saveFc(e){
+ e.preventDefault();const cid=$('#sheet').dataset.cid,m=fcM||curM(),f=fcOf(m,cid),id=m+'_'+cid;
+ const cash=parseFloat($('#fc-cash').value)||0,chq=parseFloat($('#fc-chq').value)||0,now=new Date().toISOString();
+ if(!(cash+chq>0)){toast('اكتب المتوقع نقدي أو شيكات');return}
+ let d;
+ if(isMgr){d={...(f?strip(f):{}),month:m,cid,cash,cheques:chq,status:'approved',by:f?f.by:me.uid,byName:f?f.byName:myName(),at:f?f.at:now};
+  if(!f||f.status!=='approved'||f.origCash==null){d.origCash=cash;d.origCheques=chq;d.approvedAt=now}else d.revisedAt=now}
+ else d={month:m,cid,cash,cheques:chq,status:'proposed',by:me.uid,byName:myName(),at:now};
+ put('forecasts',id,d);toast(isMgr?'اتحفظ':'الاقتراح اتبعت للمدير');closeSheet();
+}
+function saveReason(e){
+ e.preventDefault();const cid=$('#sheet').dataset.cid,f=fcOf(fcM||curM(),cid);if(!f)return;
+ const r=$('#rs-sel').value,n=$('#rs-note').value.trim();
+ put('forecasts',f.id,{...strip(f),reason:r+(n?' – '+n:''),reasonNote:n,reasonBy:me.uid,reasonAt:new Date().toISOString()});toast('السبب اتحفظ');closeSheet();
 }
 function renderTeam(){
  $('#reqCount').textContent=requests.length?requests.length+' طلب':'';
@@ -444,9 +577,9 @@ function renderTeam(){
  $('#memList').innerHTML=ms.map(m=>`<li><span class="t">${esc(m.name||m.email)}${m.role==='manager'?'<span class="tag">المدير</span>':m.active?'':'<span class="tag red">موقوف</span>'}</span><span class="m">${esc(AREAS[m.area]||'')} · <span dir="ltr">${esc(m.email||'')}</span></span><span class="v"></span>${m.role==='rep'?`<span class="acts">${areaSel('ma-'+esc(m.id),m.area)}<button class="btn sm" data-act="marea" data-id="${esc(m.id)}">حفظ المنطقة</button><button class="btn sm${m.active?' warn':''}" data-act="mtoggle" data-id="${esc(m.id)}">${m.active?'إيقاف':'تفعيل'}</button></span>`:''}</li>`).join('');
 }
 function renderNav(){
- const tabs=isMgr?[['today','اليوم'],['customers','العملاء'],['cheques','الشيكات'],['feed','الإدخالات'],['more','المزيد']]:[['today','اليوم'],['customers','العملاء'],['cheques','الشيكات'],['feed','إدخالاتي'],['more','المزيد']];
- const u=unread(),rq=isMgr?requests.length:0;
- $('#tabs').innerHTML=tabs.map(([h,l])=>`<a href="#${h}" class="${view===h||(h==='more'&&['reports','team','notify','import'].includes(view))?'on':''}">${l}${h==='feed'&&u?`<span class="badge">${u>99?'99+':u}</span>`:''}${h==='more'&&rq?`<span class="badge">${rq}</span>`:''}</a>`).join('');
+ const tabs=[['today','اليوم'],['forecast','الفوركاست'],['customers','العملاء'],['cheques','الشيكات'],['feed',isMgr?'الإدخالات':'إدخالاتي'],['more','المزيد']];
+ const u=unread(),rq=isMgr?requests.length:0,fp=isMgr?D.forecasts.filter(f=>f.status==='proposed'&&f.month>=curM()&&inArea(cust(f.cid))).length:0;
+ $('#tabs').innerHTML=tabs.map(([h,l])=>`<a href="#${h}" class="${view===h||(h==='more'&&['reports','team','notify','import'].includes(view))?'on':''}">${l}${h==='feed'&&u?`<span class="badge">${u>99?'99+':u}</span>`:''}${h==='more'&&rq?`<span class="badge">${rq}</span>`:''}${h==='forecast'&&fp?`<span class="badge">${fp}</span>`:''}</a>`).join('');
  try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}
 }
 function render(){
@@ -458,7 +591,7 @@ function render(){
  $('#who').textContent=isMgr?'':myName()+' · '+(AREAS[area]||'');
  $('#meLine').textContent=(me&&me.email)||'';
  $('#topic').textContent=settings.ntfy||'…';
- renderToday();renderCust();renderChq();renderFeed();if(isMgr){renderReports();renderTeam()}
+ renderToday();renderStrip();renderForecast();renderCust();renderChq();renderFeed();if(isMgr){renderReports();renderTeam()}
  if(view==='feed')markSeen();
  renderNav();
  if(openCid&&!$('#ov').hidden&&$('#sheet').dataset.k==='cust')openCust(openCid);
@@ -467,7 +600,7 @@ let raf=0;const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;rende
 function markSeen(){const n=new Date().toISOString();if(n>seenAt){seenAt=n;LS.set('seen',n)}}
 function route(){
  const h=location.hash.slice(1);const mgrOnly=['reports','team','notify','import'];
- view=['today','customers','cheques','feed','more',...mgrOnly].includes(h)&&(isMgr||!mgrOnly.includes(h))?h:'today';
+ view=['today','forecast','customers','cheques','feed','more',...mgrOnly].includes(h)&&(isMgr||!mgrOnly.includes(h))?h:'today';
  if(view==='feed'){feedSeenBefore=seenAt;}
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
  window.scrollTo(0,0);render();
@@ -483,7 +616,7 @@ function openCust(id){
  const it=[
   ...D.debts.filter(x=>x.cid===id).map(x=>({k:'debts',x,d:x.date,t:'فاتورة'+(x.ref?' رقم '+x.ref:''),a:'+'+money(x.amount)})),
   ...D.payments.filter(x=>x.cid===id).map(x=>({k:'payments',x,d:x.date,t:(pay[x.method]||'تحصيل')+(x.note?' · '+x.note:'')+by(x),a:'−'+money(x.amount)})),
-  ...D.cheques.filter(x=>x.cid===id).map(x=>({k:'cheques',x,d:x.due,t:'شيك '+x.no+' · '+x.bank+' · '+(CST[x.status]||'')+by(x),a:money(x.amount),red:x.status==='bounced'})),
+  ...D.cheques.filter(x=>x.cid===id).map(x=>({k:'cheques',x,d:recvOf(x)||x.due,t:'شيك '+x.no+' · '+x.bank+' · '+(CST[x.status]||'')+' · استحقاق '+fdate(x.due)+by(x),a:'−'+money(x.amount),red:x.status==='bounced'})),
   ...D.promises.filter(x=>x.cid===id).map(x=>({k:'promises',x,d:x.date,t:'وعد سداد · '+(PST[x.status]||'')+(x.note?' · '+x.note:'')+by(x),a:money(x.amount),red:x.status==='broken'})),
   ...D.notes.filter(x=>x.cid===id).map(x=>({k:'notes',x,d:x.date,t:({visit:'زيارة',call:'مكالمة'}[x.kind]||'ملاحظة')+' · '+x.text+by(x),a:''}))
  ].sort((a,b)=>a.d<b.d?1:-1);
@@ -495,7 +628,7 @@ function openCust(id){
  <p class="meta">${esc(c.rep||'بدون مندوب')} · ${esc(AREAS[c.area]||'')}${c.phone?` · <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}</p>
  <p class="lbl">المستحق</p><p class="big num${s.over?' late':''}">${money(s.out)}<small>ج.م</small></p>
  <div class="aging" style="margin-top:14px">${agingHTML(s.b)}</div><div class="legend">${legendHTML(s.b)}</div>
- <div style="margin:14px 0"><div class="kv"><span>حد الائتمان</span><b class="num">${+c.limit?money(c.limit):'مش محدد'}${s.over?' <span class="tag red">متخطي</span>':''}</b></div><div class="kv"><span>شيكات تحت التحصيل</span><b class="num">${money(s.pend)}</b></div><div class="kv"><span>المستحق بعد الشيكات</span><b class="num">${money(s.out-s.pend)}</b></div></div>
+ <div style="margin:14px 0"><div class="kv"><span>حد الائتمان</span><b class="num">${+c.limit?money(c.limit):'مش محدد'}${s.over?' <span class="tag red">متخطي</span>':''}</b></div><div class="kv"><span>منها اتخصم شيكات لسه ما اتصرفتش</span><b class="num">${money(s.pend)}</b></div></div>
  <div class="acts"><button class="btn pri" data-form="payments">تحصيل</button><button class="btn" data-form="cheques">شيك</button><button class="btn" data-form="promises">وعد سداد</button><button class="btn" data-form="notes">زيارة / مكالمة</button>${isMgr?'<button class="btn" data-form="debts">فاتورة</button><button class="btn" data-form="customers" data-edit="1">تعديل العميل</button>':''}</div>
  <h2 style="margin-top:24px">الحركة <span>${it.length} حركة</span></h2>
  <ul class="rows">${it.length?it.map(i=>`<li><span class="t${i.red?' late':''}">${esc(i.t)}</span><span class="m">${fdate(i.d)}</span><span class="v num">${i.a}${isMgr?` <button class="btn sm" style="min-height:32px;padding:0 8px;margin-inline-start:6px" data-act="del" data-k="${i.k}" data-id="${esc(i.x.id)}" aria-label="مسح">✕</button>`:''}</span>${acts(i)}</li>`).join(''):'<li class="empty">لسه مفيش حركة للعميل ده</li>'}</ul>`,'cust');
@@ -508,7 +641,7 @@ function quickPick(){
 }
 const FORMS={
  payments:{t:'تسجيل تحصيل',f:[['amount','المبلغ (ج.م)','number'],['date','التاريخ','date'],['method','الطريقة','select',[['cash','نقدي'],['transfer','تحويل بنكي']]],['note','ملاحظة','text']]},
- cheques:{t:'شيك جديد',f:[['no','رقم الشيك','text'],['bank','البنك','text'],['amount','المبلغ (ج.م)','number'],['due','تاريخ الاستحقاق','date']]},
+ cheques:{t:'شيك جديد',f:[['no','رقم الشيك','text'],['bank','البنك','text'],['amount','المبلغ (ج.م)','number'],['recvDate','تاريخ الاستلام (بيتحسب فيه كتحصيل)','date'],['due','تاريخ الاستحقاق (هنفكّرك بيه)','date']]},
  promises:{t:'وعد سداد',f:[['amount','المبلغ (ج.م)','number'],['date','ميعاد الوعد','date'],['note','ملاحظة','text']]},
  notes:{t:'زيارة أو مكالمة',f:[['kind','النوع','select',[['visit','زيارة'],['call','مكالمة']]],['date','التاريخ','date'],['text','اللي حصل','textarea']]},
  debts:{t:'فاتورة / مديونية',f:[['amount','المبلغ (ج.م)','number'],['date','تاريخ الفاتورة','date'],['ref','رقم الفاتورة','text']]},
@@ -571,11 +704,14 @@ window.addEventListener('online',flushQ);
 /* ---------- actions ---------- */
 function act(b){
  const a=b.dataset.act,id=b.dataset.id;
- if(a==='clear'||a==='bounce'){const x=D.cheques.find(z=>z.id===id);if(!x)return;const o={...strip(x),status:a==='clear'?'cleared':'bounced',statusBy:me.uid};if(a==='clear')o.clearedAt=today();put('cheques',id,o);toast(a==='clear'?'الشيك اتصرف واتخصم من المديونية':'الشيك اتسجّل مرتجع');return}
+ if(a==='clear'||a==='bounce'){const x=D.cheques.find(z=>z.id===id);if(!x)return;const o={...strip(x),status:a==='clear'?'cleared':'bounced',statusBy:me.uid};if(a==='clear')o.clearedAt=today();put('cheques',id,o);toast(a==='clear'?'الشيك اتعلّم إنه اتصرف':'الشيك اتسجّل مرتجع، وقيمته رجعت على العميل واتخصمت من تحصيل شهر استلامه');return}
  if(a==='defer'){const x=D.cheques.find(z=>z.id===id);if(x)openForm('defer',x.cid,{id,due:addD(x.due,14)});return}
  if(a==='broken'){const w=D.promises.find(z=>z.id===id);if(w){put('promises',id,{...strip(w),status:'broken'});toast('اتسجّل إن الوعد ما اتنفذش')}return}
  if(a==='kept'){const w=D.promises.find(z=>z.id===id);if(!w)return;openForm('payments',w.cid,{amount:w.amount,note:'وعد سداد'},()=>put('promises',id,{...strip(w),status:'kept'}));return}
  if(a==='del'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='✕';b.classList.remove('warn')}},3000);return}del(b.dataset.k,id);return}
+ if(a==='fcApproveAll'){const m=fcM||curM(),now=new Date().toISOString(),ps=D.forecasts.filter(f=>f.month===m&&f.status==='proposed'&&inArea(cust(f.cid)));const bt=fs.batch();ps.forEach(f=>bt.set(fs.collection('forecasts').doc(f.id),{...strip(f),status:'approved',origCash:+f.cash||0,origCheques:+f.cheques||0,approvedAt:now}));bt.commit().then(()=>toast('اتعتمد '+ps.length+' عميل')).catch(()=>toast('ما اتحفظش'));return}
+ if(a==='fcClose'||a==='fcReopen'){if(a==='fcClose'&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟ اضغط تاني للقفل';b.classList.add('warn');return}const m=fcM||curM();fs.collection('months').doc(m).set({closed:a==='fcClose',at:new Date().toISOString(),by:me.uid}).then(()=>toast(a==='fcClose'?'الشهر اتقفل':'الشهر اتفتح')).catch(()=>toast('ما اتحفظش'));return}
+ if(a==='fcDel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟';return}del('forecasts',id);closeSheet();return}
  if(a==='approve'){const r=requests.find(z=>z.id===id);if(!r)return;const ar=$('#ra-'+CSS.escape(id)).value;
   fs.collection('members').doc(id).set({name:r.name||r.email,email:r.email||'',role:'rep',area:ar,active:true}).then(()=>fs.collection('requests').doc(id).delete()).then(()=>toast('اتضاف للفريق')).catch(()=>toast('ما اتحفظش'));return}
  if(a==='reject'){fs.collection('requests').doc(id).delete().then(()=>toast('الطلب اترفض'));return}
@@ -594,9 +730,14 @@ document.addEventListener('click',e=>{
  const ar=t.closest('#areaSw button');if(ar){area=ar.dataset.a;LS.set('area',area);render();return}
  const cf=t.closest('#chqF button');if(cf){chqS=cf.dataset.s;renderChq();return}
  const fr=t.closest('[data-fr]');if(fr){feedRep=fr.dataset.fr;renderFeed();return}
+ const fl=t.closest('[data-fc]');if(fl){openFc(fl.dataset.fc);return}
+ const fh=t.closest('[data-fcm]');if(fh){fcM=fh.dataset.fcm;renderForecast();window.scrollTo(0,0);return}
+ const cb=t.closest('[data-cust]');if(cb){openCust(cb.dataset.cust);return}
  const li=t.closest('li[data-c]');if(li&&!t.closest('a')){openCust(li.dataset.c);return}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='frm')submitForm(e);if(e.target.id==='qp')e.preventDefault()});
+document.addEventListener('submit',e=>{if(e.target.id==='frm')submitForm(e);if(e.target.id==='qp')e.preventDefault();if(e.target.id==='fcF')saveFc(e);if(e.target.id==='rsF')saveReason(e)});
+$('#fcPrev').addEventListener('click',()=>{fcM=mShift(fcM||curM(),-1);renderForecast()});
+$('#fcNext').addEventListener('click',()=>{fcM=mShift(fcM||curM(),1);renderForecast()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeSheet()});
 $('#addCust').addEventListener('click',()=>openForm('customers',null,{}));
 $('#fab').addEventListener('click',quickPick);
@@ -611,8 +752,8 @@ window.addEventListener('hashchange',route);
 let XL=null,plan=null;
 function loadXL(){return XL||(XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('load'))};document.head.appendChild(s)}))}
 const AR=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-const KEYS={amount:['المبلغ','مبلغ','قيمة','الرصيد','رصيد','المديونية','مديونية','المستحق','amount','balance','value'],due:['تاريخ الاستحقاق','الاستحقاق','استحقاق','due'],no:['رقم الشيك','الشيك','شيك','cheque','check'],ref:['رقم الفاتورة','invoice','ref'],limit:['حد الائتمان','الحد','حد','limit','credit'],phone:['التليفون','تليفون','الموبايل','موبايل','phone','mobile'],bank:['البنك','بنك','bank'],rep:['المندوب','مندوب','rep','sales'],area:['المنطقة','منطقة','المحافظة','area','region'],name:['اسم العميل','العميل','عميل','الاسم','اسم','customer','client','name'],date:['تاريخ الفاتورة','التاريخ','تاريخ','date']};
-const ORDER=['amount','due','no','ref','limit','phone','bank','rep','area','name','date'];
+const KEYS={recv:['تاريخ الاستلام','الاستلام','استلام','received'],amount:['المبلغ','مبلغ','قيمة','الرصيد','رصيد','المديونية','مديونية','المستحق','amount','balance','value'],due:['تاريخ الاستحقاق','الاستحقاق','استحقاق','due'],no:['رقم الشيك','الشيك','شيك','cheque','check'],ref:['رقم الفاتورة','invoice','ref'],limit:['حد الائتمان','الحد','حد','limit','credit'],phone:['التليفون','تليفون','الموبايل','موبايل','phone','mobile'],bank:['البنك','بنك','bank'],rep:['المندوب','مندوب','rep','sales'],area:['المنطقة','منطقة','المحافظة','area','region'],name:['اسم العميل','العميل','عميل','الاسم','اسم','customer','client','name'],date:['تاريخ الفاتورة','التاريخ','تاريخ','date']};
+const ORDER=['amount','recv','due','no','ref','limit','phone','bank','rep','area','name','date'];
 function mapHead(row){const m={},hs=row.map(h=>AR(h).trim().toLowerCase());hs.forEach((h,i)=>{if(!h)return;let k=ORDER.find(k=>KEYS[k].includes(h)&&m[k]==null);if(!k)k=ORDER.find(k=>m[k]==null&&KEYS[k].some(w=>h.includes(w)));if(k)m[k]=i});return m}
 function toYmd(v){
  if(v instanceof Date&&!isNaN(v))return ymd(new Date(v.getTime()+432e5));
@@ -642,7 +783,7 @@ $('#file').addEventListener('change',async e=>{
     if(!name||!(amt>0)||/إجمال|اجمال|total/i.test(name)){if(name||amt)plan.skipped++;return}
     const cid=cidFor(name,row,m);
     if(m.no!=null){const no=AR(row[m.no]).trim();const k=cid+'|'+no;if(seen.has(k)){plan.dup++;return}seen.add(k);
-     plan.cheques.push({cid,no,bank:m.bank!=null?String(row[m.bank]).trim():'',amount:amt,due:(m.due!=null&&toYmd(row[m.due]))||(m.date!=null&&toYmd(row[m.date]))||today(),status:'pending',name})}
+     plan.cheques.push({cid,no,bank:m.bank!=null?String(row[m.bank]).trim():'',amount:amt,recvDate:m.recv!=null?toYmd(row[m.recv]):'',due:(m.due!=null&&toYmd(row[m.due]))||(m.date!=null&&toYmd(row[m.date]))||today(),status:'pending',name})}
     else{let d=m.date!=null?toYmd(row[m.date]):'';if(!d){d=today();plan.noDate++}const ref=m.ref!=null?AR(row[m.ref]).trim():'';const k=cid+'|'+d+'|'+amt+'|'+ref;if(seen.has(k)){plan.dup++;return}seen.add(k);plan.debts.push({cid,date:d,amount:amt,ref,name})}
    });
   });
@@ -651,13 +792,14 @@ $('#file').addEventListener('change',async e=>{
   const sample=[...plan.debts.slice(0,6).map(d=>`<tr><td>${esc(d.name)}</td><td>فاتورة</td><td class="n">${money(d.amount)}</td><td>${fdate(d.date)}</td></tr>`),...plan.cheques.slice(0,6).map(x=>`<tr><td>${esc(x.name)}</td><td>شيك ${esc(x.no)}</td><td class="n">${money(x.amount)}</td><td>${fdate(x.due)}</td></tr>`)].join('');
   P.innerHTML=`<div class="card"><h3>جاهز للاستيراد</h3><div class="kv"><span>عملاء جداد</span><b class="num">${plan.newC.length}</b></div><div class="kv"><span>فواتير / أرصدة</span><b class="num">${plan.debts.length} · ${money(sum(plan.debts,d=>d.amount))} ج.م</b></div><div class="kv"><span>شيكات</span><b class="num">${plan.cheques.length} · ${money(sum(plan.cheques,x=>x.amount))} ج.م</b></div>${plan.noDate?`<p class="late" style="font-size:14px">${plan.noDate} مبلغ من غير تاريخ هيتسجلوا بتاريخ النهاردة، فعمر المديونية بتاعهم هيبان صفر.</p>`:''}${plan.dup?`<p class="count">${plan.dup} سطر موجودين قبل كده ومش هيتكرروا.</p>`:''}${plan.skipped?`<p class="count">${plan.skipped} سطر اتجاهلوا (من غير اسم أو مبلغ، أو سطر إجمالي).</p>`:''}
   <div class="scroll" style="margin:10px 0"><table class="tbl"><thead><tr><th>العميل</th><th>النوع</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody>${sample}</tbody></table></div>
+  ${plan.cheques.length?`<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px"><input type="checkbox" id="inBal" checked style="width:22px;height:22px;flex:none;margin-top:2px"><span>الأرصدة اللي في الملف <b>مخصوم منها</b> الشيكات دي. (لو مش متأكد سيبها متعلّمة. لو شلت العلامة، الشيكات هتتخصم من الأرصدة.)</span></label>`:''}
   <div class="acts"><button class="btn pri" id="doImp">استيراد ${n} سجل</button></div><p id="impProg" class="count" style="margin-top:8px"></p></div>`;
   $('#doImp').addEventListener('click',runImport);
  }catch(err){P.innerHTML='<p class="late">ما عرفتش أفتح الملف. جرّب تحفظه xlsx أو csv وارفعه تاني، واتأكد إن النت شغال.</p>'}
 });
 async function runImport(){
  const b=$('#doImp');b.disabled=true;const at=new Date().toISOString();
- const all=[...plan.newC.map(c=>['customers',c.id,{...strip(c),by:me.uid,at}]),...plan.debts.map(d=>['debts',uid(),{cid:d.cid,date:d.date,amount:d.amount,ref:d.ref,by:me.uid,at}]),...plan.cheques.map(x=>['cheques',uid(),{cid:x.cid,no:x.no,bank:x.bank,amount:x.amount,due:x.due,status:'pending',by:me.uid,byName:myName(),at,imported:true}])];
+ const all=[...plan.newC.map(c=>['customers',c.id,{...strip(c),by:me.uid,at}]),...plan.debts.map(d=>['debts',uid(),{cid:d.cid,date:d.date,amount:d.amount,ref:d.ref,by:me.uid,at}]),...plan.cheques.map(x=>['cheques',uid(),{cid:x.cid,no:x.no,bank:x.bank,amount:x.amount,recvDate:x.recvDate,due:x.due,status:'pending',by:me.uid,byName:myName(),at,imported:true,inBalance:!!($('#inBal')&&$('#inBal').checked)}])];
  let ok=0;
  for(let i=0;i<all.length;i+=400){const batch=fs.batch();const part=all.slice(i,i+400);part.forEach(([k,id,o])=>batch.set(fs.collection(k).doc(id),o));
   try{await batch.commit();ok+=part.length}catch(e){toast('حصلت مشكلة في الحفظ');break}$('#impProg').textContent=`اتحفظ ${ok} من ${all.length}`}
